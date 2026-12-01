@@ -21,6 +21,7 @@ export function Nav() {
       <div className="mx-auto flex w-full max-w-5xl items-center gap-6 px-4 py-3 sm:px-8">
         <Link
           href="/"
+          prefetch={false}
           className="text-sm font-bold tracking-tight text-primary hover:opacity-80"
         >
           randomize.sh
@@ -32,6 +33,7 @@ export function Nav() {
               <Link
                 key={l.href}
                 href={l.href}
+                prefetch={false}
                 className={
                   "rounded-md px-2.5 py-1 transition-colors " +
                   (active

@@ -156,7 +156,7 @@ export default function AboutPage() {
             >
               Universal Pokemon Randomizer ZX
             </a>{" "}
-            by Ajarmar and many contributors, which itself extends Dabomstew's
+            by Ajarmar and many contributors, which itself extends Dabomstew&apos;s
             original Universal Pokemon Randomizer.
           </p>
           <p>
@@ -168,7 +168,11 @@ export default function AboutPage() {
       </Card>
 
       <div className="pt-2">
-        <Link href="/" className="text-sm text-primary hover:underline">
+        <Link
+          href="/"
+          prefetch={false}
+          className="text-sm text-primary hover:underline"
+        >
           ← Back to the randomizer
         </Link>
       </div>
