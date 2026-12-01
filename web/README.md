@@ -5,9 +5,9 @@ your device: ROM bytes never leave the browser.
 
 ## How it works
 
-1. **Bootstrap** — on page load, a Web Worker fetches the bundled `.ini`/`.tbl`
-   config files (from `/public/config/`) and registers them in an in-memory
-   virtual filesystem.
+1. **Bootstrap** — on page load, a Web Worker fetches one content-hashed data
+   bundle containing all game configs and binary patches, then registers the
+   original bytes and paths in an in-memory virtual filesystem.
 2. **ROM detection** — when you upload a ROM, the worker writes its bytes to
    the virtual FS and tries each `RomHandlerFactory` (Gen 1–4) until one
    reports `isLoadable()`. The detected generation drives which form tabs/fields
@@ -44,7 +44,27 @@ The aliases are configured in `next.config.ts` under `webpack.resolve.alias`
 npm run dev        # next dev --webpack (Turbopack can't alias per-bundle)
 npm run build      # next build --webpack (produces static export in ./out)
 npm run start      # serves the built app
+npm test           # bundle integrity, cache invalidation, and bootstrap tests
 ```
+
+### Game data and caching
+
+`npm run dev` and `npm run build` first run `scripts/generate-asset-bundle.mjs`.
+It packs `public/config/` (`.ini`, `.tbl`, `.rncn`) and `public/patches/` (`.ips`)
+into a single JSON asset using base64 to preserve binary data. The SHA-256 hash
+of its contents becomes its filename under `public/randomizer-data/`.
+An ignored manifest in `lib/generated/asset-bundle.json` supplies the URL at
+compile time, so it does not require a separate request.
+
+Vercel serves only this generated asset directory with
+`Cache-Control: public, max-age=31536000, immutable`. Changed game data produces
+a new URL, so old cached data cannot be used by the new build. The initial game
+data download takes one request instead of 90; later loads can reuse the browser
+cache. Other assets and pages keep their existing cache policy.
+
+After editing config or patch files during development, run
+`npm run prepare:assets` (or restart the dev server) to regenerate the bundle.
+The original public files remain available for clients running older builds.
 
 ## Layout
 
@@ -59,7 +79,7 @@ web/
     progress-panel.tsx
     ui/                   # shadcn/ui primitives
   lib/
-    bootstrap.ts          # fetches configs, registers in VFS
+    bootstrap.ts          # fetches one data bundle, registers in VFS
     form-schema.ts        # declarative form fields
     settings-sync.ts      # form <-> Settings <-> string
     worker/
@@ -67,6 +87,8 @@ web/
       client.ts             # main-thread Promise API for the worker
   shims/                  # Node built-in shims
   public/config/          # bundled .ini/.tbl files
+  public/patches/         # binary IPS patches
+  scripts/generate-asset-bundle.mjs # packs game data before dev/build
 ```
 
 ## Known limitations / TODO
