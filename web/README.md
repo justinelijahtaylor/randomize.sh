@@ -56,11 +56,17 @@ of its contents becomes its filename under `public/randomizer-data/`.
 An ignored manifest in `lib/generated/asset-bundle.json` supplies the URL at
 compile time, so it does not require a separate request.
 
-Vercel serves only this generated asset directory with
-`Cache-Control: public, max-age=31536000, immutable`. Changed game data produces
-a new URL, so old cached data cannot be used by the new build. The initial game
-data download takes one request instead of 90; later loads can reuse the browser
-cache. Other assets and pages keep their existing cache policy.
+Vercel serves this generated asset directory and `/_next/static/` with
+`Cache-Control: public, max-age=31536000, immutable`. These URLs are versioned by
+content hash or build ID, so changed assets get new URLs. Explicit headers in
+`vercel.json` provide browser caching for our static export (`framework: null`).
+HTML and route payloads keep their existing revalidation policy so new page
+versions can be discovered. The initial game data download takes one request
+instead of 90; later loads can reuse the browser cache without contacting Vercel.
+
+Internal navigation links disable prefetching, so route payloads are fetched
+when clicked rather than when the links become visible or are hovered. Only
+Geist Mono is loaded, matching the site's existing typography.
 
 After editing config or patch files during development, run
 `npm run prepare:assets` (or restart the dev server) to regenerate the bundle.
